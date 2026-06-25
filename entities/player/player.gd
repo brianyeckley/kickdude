@@ -638,7 +638,7 @@ func _customize_shoe(foot_node: MeshInstance3D, type: String, mat: Material, sid
 		cell.position = Vector3(0, 0.07, -0.04)
 		foot_node.add_child(cell)
 		
-		# Thruster nozzle at the heel
+		# Thruster nozzle at the heel (pointing backwards)
 		var nozzle = MeshInstance3D.new()
 		var nozzle_mesh = CylinderMesh.new()
 		nozzle_mesh.top_radius = 0.045
@@ -646,7 +646,8 @@ func _customize_shoe(foot_node: MeshInstance3D, type: String, mat: Material, sid
 		nozzle_mesh.height = 0.08
 		nozzle.mesh = nozzle_mesh
 		nozzle.material_override = load("res://materials/armor_viking.tres") # Steel grey
-		nozzle.position = Vector3(0, -0.06, 0.1)
+		nozzle.position = Vector3(0, -0.04, 0.15)
+		nozzle.rotation_degrees = Vector3(90, 0, 0)
 		nozzle.name = "Nozzle"
 		foot_node.add_child(nozzle)
 		
