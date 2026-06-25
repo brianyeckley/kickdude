@@ -1,8 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scenes/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
 [ext_resource type="Material" path="res://materials/floor_grid.tres" id="3_floor_grid"]
+[ext_resource type="Texture2D" path="res://assets/images/logo.jpg" id="4_logo"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -76,12 +77,12 @@ offset_bottom = 650.0
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="Title" type="Label" parent="UI/MainPanel"]
+[node name="Title" type="TextureRect" parent="UI/MainPanel"]
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.7, 1, 1)
-theme_override_font_sizes/font_size = 56
-text = "KICKDUDE!"
-vertical_alignment = 1
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Subtitle" type="Label" parent="UI/MainPanel"]
 layout_mode = 2
