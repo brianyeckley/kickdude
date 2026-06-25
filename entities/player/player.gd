@@ -166,14 +166,54 @@ func update_armor():
 		torso.add_child(outfit_node)
 		
 		if Global.equipped_outfit == "cape":
-			var cape = MeshInstance3D.new()
-			var cape_mesh = BoxMesh.new()
-			cape_mesh.size = Vector3(0.5, 0.8, 0.04)
-			cape.mesh = cape_mesh
-			cape.material_override = load("res://materials/armor_cape.tres")
-			cape.position = Vector3(0, -0.15, 0.3)
-			cape.rotation_degrees = Vector3(12, 0, 0)
-			outfit_node.add_child(cape)
+			# Left shoulder strap to connect the cape visually
+			var l_strap = MeshInstance3D.new()
+			var strap_mesh = BoxMesh.new()
+			strap_mesh.size = Vector3(0.08, 0.06, 0.25)
+			l_strap.mesh = strap_mesh
+			l_strap.material_override = load("res://materials/armor_cape.tres")
+			l_strap.position = Vector3(-0.18, 0.44, 0.16)
+			l_strap.rotation_degrees = Vector3(10, 0, 0)
+			outfit_node.add_child(l_strap)
+			
+			# Right shoulder strap
+			var r_strap = MeshInstance3D.new()
+			r_strap.mesh = strap_mesh
+			r_strap.material_override = load("res://materials/armor_cape.tres")
+			r_strap.position = Vector3(0.18, 0.44, 0.16)
+			r_strap.rotation_degrees = Vector3(10, 0, 0)
+			outfit_node.add_child(r_strap)
+
+			# Segmented flowing cape
+			# Top segment (at shoulders)
+			var cape_top = MeshInstance3D.new()
+			var top_mesh = BoxMesh.new()
+			top_mesh.size = Vector3(0.4, 0.25, 0.03)
+			cape_top.mesh = top_mesh
+			cape_top.material_override = load("res://materials/armor_cape.tres")
+			cape_top.position = Vector3(0, 0.35, 0.28)
+			cape_top.rotation_degrees = Vector3(15, 0, 0)
+			outfit_node.add_child(cape_top)
+			
+			# Middle segment (drapes further back)
+			var cape_mid = MeshInstance3D.new()
+			var mid_mesh = BoxMesh.new()
+			mid_mesh.size = Vector3(0.48, 0.3, 0.03)
+			cape_mid.mesh = mid_mesh
+			cape_mid.material_override = load("res://materials/armor_cape.tres")
+			cape_mid.position = Vector3(0, -0.22, 0.03)
+			cape_mid.rotation_degrees = Vector3(18, 0, 0)
+			cape_top.add_child(cape_mid)
+			
+			# Bottom segment (flares out at the hem)
+			var cape_bot = MeshInstance3D.new()
+			var bot_mesh = BoxMesh.new()
+			bot_mesh.size = Vector3(0.56, 0.35, 0.03)
+			cape_bot.mesh = bot_mesh
+			cape_bot.material_override = load("res://materials/armor_cape.tres")
+			cape_bot.position = Vector3(0, -0.26, 0.04)
+			cape_bot.rotation_degrees = Vector3(22, 0, 0)
+			cape_mid.add_child(cape_bot)
 			
 		elif Global.equipped_outfit == "ninja":
 			var mask = MeshInstance3D.new()
