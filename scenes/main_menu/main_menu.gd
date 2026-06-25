@@ -43,8 +43,8 @@ func _ready():
 	AudioManager.play_menu()
 	
 	# Wrap focus between Start and Quit buttons
-	$UI/MainPanel/StartButton.focus_neighbor_up = $UI/MainPanel/QuitButton.get_path()
-	$UI/MainPanel/QuitButton.focus_neighbor_down = $UI/MainPanel/StartButton.get_path()
+	$UI/MainPanel/StartButton.focus_neighbor_top = $UI/MainPanel/QuitButton.get_path()
+	$UI/MainPanel/QuitButton.focus_neighbor_bottom = $UI/MainPanel/StartButton.get_path()
 	
 	$UI/MainPanel/StartButton.grab_focus()
 
@@ -213,28 +213,28 @@ func setup_customization_focus_navigation():
 		var btn = hat_buttons[i]
 		btn.focus_neighbor_left = hat_buttons[(i - 1 + hat_buttons.size()) % hat_buttons.size()].get_path()
 		btn.focus_neighbor_right = hat_buttons[(i + 1) % hat_buttons.size()].get_path()
-		btn.focus_neighbor_up = back_button.get_path()
-		btn.focus_neighbor_down = outfit_buttons[clamp(i, 0, outfit_buttons.size() - 1)].get_path()
+		btn.focus_neighbor_top = back_button.get_path()
+		btn.focus_neighbor_bottom = outfit_buttons[clamp(i, 0, outfit_buttons.size() - 1)].get_path()
 		
 	# Link Outfits
 	for i in range(outfit_buttons.size()):
 		var btn = outfit_buttons[i]
 		btn.focus_neighbor_left = outfit_buttons[(i - 1 + outfit_buttons.size()) % outfit_buttons.size()].get_path()
 		btn.focus_neighbor_right = outfit_buttons[(i + 1) % outfit_buttons.size()].get_path()
-		btn.focus_neighbor_up = hat_buttons[clamp(i, 0, hat_buttons.size() - 1)].get_path()
-		btn.focus_neighbor_down = shoe_buttons[clamp(i, 0, shoe_buttons.size() - 1)].get_path()
+		btn.focus_neighbor_top = hat_buttons[clamp(i, 0, hat_buttons.size() - 1)].get_path()
+		btn.focus_neighbor_bottom = shoe_buttons[clamp(i, 0, shoe_buttons.size() - 1)].get_path()
 		
 	# Link Shoes
 	for i in range(shoe_buttons.size()):
 		var btn = shoe_buttons[i]
 		btn.focus_neighbor_left = shoe_buttons[(i - 1 + shoe_buttons.size()) % shoe_buttons.size()].get_path()
 		btn.focus_neighbor_right = shoe_buttons[(i + 1) % shoe_buttons.size()].get_path()
-		btn.focus_neighbor_up = outfit_buttons[clamp(i, 0, outfit_buttons.size() - 1)].get_path()
-		btn.focus_neighbor_down = back_button.get_path()
+		btn.focus_neighbor_top = outfit_buttons[clamp(i, 0, outfit_buttons.size() - 1)].get_path()
+		btn.focus_neighbor_bottom = back_button.get_path()
 		
 	# Link BackButton
-	back_button.focus_neighbor_up = shoe_buttons[0].get_path()
-	back_button.focus_neighbor_down = hat_buttons[0].get_path()
+	back_button.focus_neighbor_top = shoe_buttons[0].get_path()
+	back_button.focus_neighbor_bottom = hat_buttons[0].get_path()
 
 func _clear_container(container: Control):
 	for child in container.get_children():

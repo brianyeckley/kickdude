@@ -9,10 +9,10 @@ func _ready():
 	$VBox/QuitButton.pressed.connect(_on_quit_pressed)
 	
 	# Set focus neighbors for wrap-around
-	$VBox/ResumeButton.focus_neighbor_up = $VBox/QuitButton.get_path()
-	$VBox/ResumeButton.focus_neighbor_down = $VBox/QuitButton.get_path()
-	$VBox/QuitButton.focus_neighbor_up = $VBox/ResumeButton.get_path()
-	$VBox/QuitButton.focus_neighbor_down = $VBox/ResumeButton.get_path()
+	$VBox/ResumeButton.focus_neighbor_top = $VBox/QuitButton.get_path()
+	$VBox/ResumeButton.focus_neighbor_bottom = $VBox/QuitButton.get_path()
+	$VBox/QuitButton.focus_neighbor_top = $VBox/ResumeButton.get_path()
+	$VBox/QuitButton.focus_neighbor_bottom = $VBox/ResumeButton.get_path()
 
 func _input(event):
 	if event.is_action_pressed("ui_cancel"):
