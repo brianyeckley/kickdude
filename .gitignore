@@ -1,0 +1,15 @@
+# Godot-specific ignores
+.godot/
+.import/
+export/
+build/
+
+# Mono/C# ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# System/Editor ignores
+.DS_Store
+Thumbs.db
+*.tmp

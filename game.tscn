@@ -1,0 +1,229 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://player.tscn" id="2_player"]
+[ext_resource type="Material" path="res://materials/floor_grid.tres" id="3_floor_grid"]
+[ext_resource type="Script" path="res://scenery.gd" id="4_scenery"]
+[ext_resource type="Script" path="res://pause_panel.gd" id="5_pause_panel"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.015, 0.015, 0.035, 1)
+glow_enabled = true
+glow_intensity = 0.8
+glow_strength = 1.0
+glow_bloom = 0.15
+glow_blend_mode = 1
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_1"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 18.0
+dof_blur_far_transition = 5.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
+size = Vector2(50, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(50, 0.1, 50)
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 10, 0)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("4_scenery")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Scenery"]
+mesh = SubResource("PlaneMesh_1")
+surface_material_override/0 = ExtResource("3_floor_grid")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 9.5, 9.5)
+attributes = SubResource("CameraAttributesPractical_1")
+fov = 45.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="ScoreLabel" type="Label" parent="HUD"]
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 300.0
+offset_bottom = 80.0
+pivot_offset = Vector2(0, 25)
+theme_override_font_sizes/font_size = 32
+text = "SCORE: 0"
+
+[node name="ComboLabel" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -330.0
+offset_top = 30.0
+offset_right = -30.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(1, 0.8, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "COMBO x2!"
+horizontal_alignment = 2
+
+[node name="PausePanel" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+script = ExtResource("5_pause_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUD/PausePanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/PausePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.7, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "GAME PAUSED"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="HUD/PausePanel/VBox"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="ResumeButton" type="Button" parent="HUD/PausePanel/VBox"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "RESUME"
+
+[node name="QuitButton" type="Button" parent="HUD/PausePanel/VBox"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "QUIT TO MENU"
+
+[node name="GameOverPanel" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.85)
+
+[node name="Title" type="Label" parent="GameOverPanel"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 100.0
+offset_right = 300.0
+offset_bottom = 180.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 64
+text = "GAME OVER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="GameOverPanel"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -120.0
+offset_right = 200.0
+offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 32
+text = "FINAL SCORE: 0"
+horizontal_alignment = 1
+
+[node name="InitialsInfo" type="Label" parent="GameOverPanel"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = 100.0
+offset_right = 400.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 20
+text = "NEW HIGH SCORE!
+USE ARROWS TO SCROLL, ENTER TO SAVE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InitialsContainer" type="HBoxContainer" parent="GameOverPanel"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -30.0
+offset_right = 150.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Letter0" type="Label" parent="GameOverPanel/InitialsContainer"]
+custom_minimum_size = Vector2(60, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Letter1" type="Label" parent="GameOverPanel/InitialsContainer"]
+custom_minimum_size = Vector2(60, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Letter2" type="Label" parent="GameOverPanel/InitialsContainer"]
+custom_minimum_size = Vector2(60, 100)
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,376 @@
+extends CharacterBody3D
+
+signal enemy_kicked(enemy)
+
+@onready var visuals = $Visuals
+
+var is_kicking = false
+var kick_direction = Vector3.ZERO
+var current_kick_tween: Tween
+
+# References to procedurally created nodes
+var hat_node: Node3D = null
+var outfit_node: Node3D = null
+var left_foot_node: Node3D = null
+var right_foot_node: Node3D = null
+
+func _ready():
+	build_base_body()
+	update_armor()
+
+func build_base_body():
+	# Torso (Capsule)
+	var torso = MeshInstance3D.new()
+	var torso_mesh = CapsuleMesh.new()
+	torso_mesh.radius = 0.3
+	torso_mesh.height = 1.0
+	torso.mesh = torso_mesh
+	torso.material_override = load("res://materials/player_body.tres")
+	torso.position = Vector3(0, 0.9, 0)
+	torso.name = "Torso"
+	visuals.add_child(torso)
+	
+	# Head (Sphere)
+	var head = MeshInstance3D.new()
+	var head_mesh = SphereMesh.new()
+	head_mesh.radius = 0.25
+	head_mesh.height = 0.5
+	head.mesh = head_mesh
+	head.material_override = load("res://materials/player_body.tres")
+	head.position = Vector3(0, 1.6, 0)
+	head.name = "Head"
+	visuals.add_child(head)
+
+	# Left Leg / Foot Pivot
+	var left_leg_pivot = Node3D.new()
+	left_leg_pivot.name = "LeftLegPivot"
+	left_leg_pivot.position = Vector3(-0.25, 0.4, 0)
+	visuals.add_child(left_leg_pivot)
+	
+	var left_leg = MeshInstance3D.new()
+	var leg_mesh = BoxMesh.new()
+	leg_mesh.size = Vector3(0.12, 0.5, 0.12)
+	left_leg.mesh = leg_mesh
+	left_leg.material_override = load("res://materials/player_body.tres")
+	left_leg.position = Vector3(0, -0.2, 0)
+	left_leg.name = "Leg"
+	left_leg_pivot.add_child(left_leg)
+	
+	# Right Leg / Foot Pivot
+	var right_leg_pivot = Node3D.new()
+	right_leg_pivot.name = "RightLegPivot"
+	right_leg_pivot.position = Vector3(0.25, 0.4, 0)
+	visuals.add_child(right_leg_pivot)
+	
+	var right_leg = MeshInstance3D.new()
+	right_leg.mesh = leg_mesh
+	right_leg.material_override = load("res://materials/player_body.tres")
+	right_leg.position = Vector3(0, -0.2, 0)
+	right_leg.name = "Leg"
+	right_leg_pivot.add_child(right_leg)
+
+func update_armor():
+	# Clear existing armor attachments
+	if hat_node:
+		hat_node.queue_free()
+		hat_node = null
+	if outfit_node:
+		outfit_node.queue_free()
+		outfit_node = null
+	if left_foot_node:
+		left_foot_node.queue_free()
+		left_foot_node = null
+	if right_foot_node:
+		right_foot_node.queue_free()
+		right_foot_node = null
+		
+	var head = visuals.get_node_or_null("Head")
+	var torso = visuals.get_node_or_null("Torso")
+	var left_leg_pivot = visuals.get_node_or_null("LeftLegPivot")
+	var right_leg_pivot = visuals.get_node_or_null("RightLegPivot")
+	
+	if not head or not torso or not left_leg_pivot or not right_leg_pivot:
+		return
+		
+	# 1. HATS
+	if Global.equipped_hat != "none":
+		hat_node = Node3D.new()
+		hat_node.name = "Hat"
+		head.add_child(hat_node)
+		
+		if Global.equipped_hat == "cowboy":
+			var brim = MeshInstance3D.new()
+			var brim_mesh = CylinderMesh.new()
+			brim_mesh.top_radius = 0.45
+			brim_mesh.bottom_radius = 0.45
+			brim_mesh.height = 0.02
+			brim.mesh = brim_mesh
+			brim.material_override = load("res://materials/armor_cowboy.tres")
+			brim.position = Vector3(0, 0.15, 0)
+			hat_node.add_child(brim)
+			
+			var crown = MeshInstance3D.new()
+			var crown_mesh = CylinderMesh.new()
+			crown_mesh.top_radius = 0.22
+			crown_mesh.bottom_radius = 0.25
+			crown_mesh.height = 0.2
+			crown.mesh = crown_mesh
+			crown.material_override = load("res://materials/armor_cowboy.tres")
+			crown.position = Vector3(0, 0.25, 0)
+			hat_node.add_child(crown)
+			
+		elif Global.equipped_hat == "viking":
+			var cap = MeshInstance3D.new()
+			var cap_mesh = SphereMesh.new()
+			cap_mesh.radius = 0.26
+			cap_mesh.height = 0.3
+			cap.mesh = cap_mesh
+			cap.material_override = load("res://materials/armor_viking.tres")
+			cap.position = Vector3(0, 0.12, 0)
+			hat_node.add_child(cap)
+			
+			var horn_mesh = CylinderMesh.new()
+			horn_mesh.top_radius = 0.01
+			horn_mesh.bottom_radius = 0.06
+			horn_mesh.height = 0.25
+			
+			var l_horn = MeshInstance3D.new()
+			l_horn.mesh = horn_mesh
+			l_horn.material_override = load("res://materials/armor_chef.tres") # horns white
+			l_horn.position = Vector3(-0.2, 0.25, 0)
+			l_horn.rotation_degrees = Vector3(0, 0, 45)
+			hat_node.add_child(l_horn)
+			
+			var r_horn = MeshInstance3D.new()
+			r_horn.mesh = horn_mesh
+			r_horn.material_override = load("res://materials/armor_chef.tres")
+			r_horn.position = Vector3(0.2, 0.25, 0)
+			r_horn.rotation_degrees = Vector3(0, 0, -45)
+			hat_node.add_child(r_horn)
+			
+		elif Global.equipped_hat == "chef":
+			var hat = MeshInstance3D.new()
+			var hat_mesh = CylinderMesh.new()
+			hat_mesh.top_radius = 0.3
+			hat_mesh.bottom_radius = 0.22
+			hat_mesh.height = 0.35
+			hat.mesh = hat_mesh
+			hat.material_override = load("res://materials/armor_chef.tres")
+			hat.position = Vector3(0, 0.28, 0)
+			hat_node.add_child(hat)
+
+	# 2. OUTFITS
+	if Global.equipped_outfit != "none":
+		outfit_node = Node3D.new()
+		outfit_node.name = "Outfit"
+		torso.add_child(outfit_node)
+		
+		if Global.equipped_outfit == "cape":
+			var cape = MeshInstance3D.new()
+			var cape_mesh = BoxMesh.new()
+			cape_mesh.size = Vector3(0.5, 0.8, 0.04)
+			cape.mesh = cape_mesh
+			cape.material_override = load("res://materials/armor_cape.tres")
+			cape.position = Vector3(0, -0.15, 0.3)
+			cape.rotation_degrees = Vector3(12, 0, 0)
+			outfit_node.add_child(cape)
+			
+		elif Global.equipped_outfit == "ninja":
+			var mask = MeshInstance3D.new()
+			var mask_mesh = BoxMesh.new()
+			mask_mesh.size = Vector3(0.4, 0.12, 0.35)
+			mask.mesh = mask_mesh
+			mask.material_override = load("res://materials/armor_ninja.tres")
+			mask.position = Vector3(0, 0.7, -0.12)
+			outfit_node.add_child(mask)
+			
+			var shoulders = MeshInstance3D.new()
+			var pad_mesh = BoxMesh.new()
+			pad_mesh.size = Vector3(0.85, 0.12, 0.25)
+			shoulders.mesh = pad_mesh
+			shoulders.material_override = load("res://materials/armor_ninja.tres")
+			shoulders.position = Vector3(0, 0.4, 0)
+			outfit_node.add_child(shoulders)
+			
+		elif Global.equipped_outfit == "suit":
+			var tie = MeshInstance3D.new()
+			var tie_mesh = BoxMesh.new()
+			tie_mesh.size = Vector3(0.06, 0.4, 0.02)
+			tie.mesh = tie_mesh
+			tie.material_override = load("res://materials/armor_cape.tres") # Red tie
+			tie.position = Vector3(0, 0.08, -0.31)
+			outfit_node.add_child(tie)
+			
+			var lapels = MeshInstance3D.new()
+			var lapels_mesh = BoxMesh.new()
+			lapels_mesh.size = Vector3(0.35, 0.7, 0.02)
+			lapels.mesh = lapels_mesh
+			lapels.material_override = load("res://materials/armor_suit.tres")
+			lapels.position = Vector3(0, 0.0, -0.3)
+			outfit_node.add_child(lapels)
+
+	# 3. SHOES
+	if Global.equipped_shoes != "none":
+		var shoe_mat: Material = null
+		if Global.equipped_shoes == "spikes":
+			shoe_mat = load("res://materials/armor_viking.tres")
+		elif Global.equipped_shoes == "golden":
+			shoe_mat = load("res://materials/armor_golden.tres")
+		elif Global.equipped_shoes == "rocket":
+			shoe_mat = load("res://materials/armor_rocket.tres")
+			
+		if shoe_mat:
+			# Left Shoe
+			var left_leg = left_leg_pivot.get_node_or_null("Leg")
+			if left_leg:
+				left_foot_node = MeshInstance3D.new()
+				var foot_mesh = BoxMesh.new()
+				foot_mesh.size = Vector3(0.16, 0.12, 0.3)
+				left_foot_node.mesh = foot_mesh
+				left_foot_node.material_override = shoe_mat
+				left_foot_node.position = Vector3(0, -0.15, -0.08)
+				left_leg.add_child(left_foot_node)
+				
+				if Global.equipped_shoes == "spikes":
+					var spike = MeshInstance3D.new()
+					var spike_mesh = CylinderMesh.new()
+					spike_mesh.top_radius = 0.0
+					spike_mesh.bottom_radius = 0.04
+					spike_mesh.height = 0.12
+					spike.mesh = spike_mesh
+					spike.material_override = shoe_mat
+					spike.position = Vector3(0, 0, -0.18)
+					spike.rotation_degrees = Vector3(-90, 0, 0)
+					left_foot_node.add_child(spike)
+				elif Global.equipped_shoes == "rocket":
+					var flame = MeshInstance3D.new()
+					var flame_mesh = CylinderMesh.new()
+					flame_mesh.top_radius = 0.04
+					flame_mesh.bottom_radius = 0.01
+					flame_mesh.height = 0.15
+					flame.mesh = flame_mesh
+					var flame_mat = StandardMaterial3D.new()
+					flame_mat.albedo_color = Color(1.0, 0.4, 0.0, 1.0)
+					flame_mat.emission_enabled = true
+					flame_mat.emission = Color(1.0, 0.3, 0.0, 1.0)
+					flame_mat.emission_energy_multiplier = 2.0
+					flame.material_override = flame_mat
+					flame.position = Vector3(0, -0.06, 0.1)
+					left_foot_node.add_child(flame)
+					
+			# Right Shoe
+			var right_leg = right_leg_pivot.get_node_or_null("Leg")
+			if right_leg:
+				right_foot_node = MeshInstance3D.new()
+				var foot_mesh = BoxMesh.new()
+				foot_mesh.size = Vector3(0.16, 0.12, 0.3)
+				right_foot_node.mesh = foot_mesh
+				right_foot_node.material_override = shoe_mat
+				right_foot_node.position = Vector3(0, -0.15, -0.08)
+				right_leg.add_child(right_foot_node)
+				
+				if Global.equipped_shoes == "spikes":
+					var spike = MeshInstance3D.new()
+					var spike_mesh = CylinderMesh.new()
+					spike_mesh.top_radius = 0.0
+					spike_mesh.bottom_radius = 0.04
+					spike_mesh.height = 0.12
+					spike.mesh = spike_mesh
+					spike.material_override = shoe_mat
+					spike.position = Vector3(0, 0, -0.18)
+					spike.rotation_degrees = Vector3(-90, 0, 0)
+					right_foot_node.add_child(spike)
+				elif Global.equipped_shoes == "rocket":
+					var flame = MeshInstance3D.new()
+					var flame_mesh = CylinderMesh.new()
+					flame_mesh.top_radius = 0.04
+					flame_mesh.bottom_radius = 0.01
+					flame_mesh.height = 0.15
+					flame.mesh = flame_mesh
+					var flame_mat = StandardMaterial3D.new()
+					flame_mat.albedo_color = Color(1.0, 0.4, 0.0, 1.0)
+					flame_mat.emission_enabled = true
+					flame_mat.emission = Color(1.0, 0.3, 0.0, 1.0)
+					flame_mat.emission_energy_multiplier = 2.0
+					flame.material_override = flame_mat
+					flame.position = Vector3(0, -0.06, 0.1)
+					right_foot_node.add_child(flame)
+
+func _process(delta):
+	if is_kicking:
+		return
+		
+	if Input.is_action_just_pressed("kick_up"):
+		kick(Vector3(0, 0, -1))
+	elif Input.is_action_just_pressed("kick_down"):
+		kick(Vector3(0, 0, 1))
+	elif Input.is_action_just_pressed("kick_left"):
+		kick(Vector3(-1, 0, 0))
+	elif Input.is_action_just_pressed("kick_right"):
+		kick(Vector3(1, 0, 0))
+
+func kick(dir: Vector3):
+	var left_leg = visuals.get_node_or_null("LeftLegPivot")
+	var right_leg = visuals.get_node_or_null("RightLegPivot")
+	
+	if not left_leg or not right_leg:
+		return
+		
+	is_kicking = true
+	kick_direction = dir
+	
+	# Face the kick direction
+	var target_angle = atan2(-dir.x, -dir.z)
+	visuals.rotation.y = target_angle
+	
+	# Select leg randomly
+	var active_leg = left_leg if randf() > 0.5 else right_leg
+	var original_pos = active_leg.position
+	var original_rot = active_leg.rotation
+	
+	if current_kick_tween:
+		current_kick_tween.kill()
+		
+	current_kick_tween = create_tween()
+	
+	# 1. Kick extension (parallel position + rotation)
+	# Rotate leg almost horizontal (+95 degrees) and slide hip forward only slightly (-0.35 Z)
+	current_kick_tween.tween_property(active_leg, "position", original_pos + Vector3(0, 0.15, -0.35), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	current_kick_tween.parallel().tween_property(active_leg, "rotation_degrees", Vector3(95, 0, 0), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	
+	# 2. Hit detection at peak of kick
+	current_kick_tween.tween_callback(perform_hit_check)
+	
+	# 3. Retract back (parallel position + rotation)
+	current_kick_tween.tween_property(active_leg, "position", original_pos, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	current_kick_tween.parallel().tween_property(active_leg, "rotation", original_rot, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	
+	# 4. Clean up state
+	current_kick_tween.tween_callback(func(): is_kicking = false)
+
+func perform_hit_check():
+	var enemies = get_tree().get_nodes_in_group("enemies")
+	var hit_any = false
+	var kick_range = 2.5
+	var kick_angle_limit = 45.0
+	
+	for enemy in enemies:
+		if not is_instance_valid(enemy) or enemy.state != 0: # STATE_WALKING
+			continue
+			
+		var to_enemy = enemy.global_position - global_position
+		to_enemy.y = 0
+		var distance = to_enemy.length()
+		
+		if distance <= kick_range:
+			var dir_to_enemy = to_enemy.normalized()
+			var dot = kick_direction.dot(dir_to_enemy)
+			var angle = rad_to_deg(acos(dot))
+			
+			if angle <= kick_angle_limit:
+				enemy.kick(kick_direction)
+				enemy_kicked.emit(enemy)
+				hit_any = true
+				
+	if hit_any:
+		AudioManager.play_sfx_kick()

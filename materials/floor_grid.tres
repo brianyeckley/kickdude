@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://materials/floor_shader.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/bg_color = Color(0.01, 0.01, 0.04, 1)
+shader_parameter/grid_color = Color(0.0, 0.7, 1.0, 1)
+shader_parameter/grid_size = 2.0
+shader_parameter/line_width = 0.06
