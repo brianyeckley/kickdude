@@ -210,21 +210,89 @@ func update_armor():
 			outfit_node.add_child(shoulders)
 			
 		elif Global.equipped_outfit == "suit":
-			var tie = MeshInstance3D.new()
-			var tie_mesh = BoxMesh.new()
-			tie_mesh.size = Vector3(0.06, 0.4, 0.02)
-			tie.mesh = tie_mesh
-			tie.material_override = load("res://materials/armor_cape.tres") # Red tie
-			tie.position = Vector3(0, 0.08, -0.31)
-			outfit_node.add_child(tie)
+			# Black shoulder pads to give the suit structure
+			var shoulders = MeshInstance3D.new()
+			var pad_mesh = BoxMesh.new()
+			pad_mesh.size = Vector3(0.68, 0.1, 0.35)
+			shoulders.mesh = pad_mesh
+			shoulders.material_override = load("res://materials/armor_suit.tres")
+			shoulders.position = Vector3(0, 0.42, 0)
+			outfit_node.add_child(shoulders)
 			
-			var lapels = MeshInstance3D.new()
-			var lapels_mesh = BoxMesh.new()
-			lapels_mesh.size = Vector3(0.35, 0.7, 0.02)
-			lapels.mesh = lapels_mesh
-			lapels.material_override = load("res://materials/armor_suit.tres")
-			lapels.position = Vector3(0, 0.0, -0.3)
-			outfit_node.add_child(lapels)
+			# Black jacket back
+			var jacket_back = MeshInstance3D.new()
+			var back_mesh = BoxMesh.new()
+			back_mesh.size = Vector3(0.56, 0.75, 0.03)
+			jacket_back.mesh = back_mesh
+			jacket_back.material_override = load("res://materials/armor_suit.tres")
+			jacket_back.position = Vector3(0, 0.04, 0.28)
+			outfit_node.add_child(jacket_back)
+			
+			# White shirt insert
+			var shirt = MeshInstance3D.new()
+			var shirt_mesh = BoxMesh.new()
+			shirt_mesh.size = Vector3(0.24, 0.35, 0.02)
+			shirt.mesh = shirt_mesh
+			shirt.material_override = load("res://materials/armor_chef.tres") # Solid white
+			shirt.position = Vector3(0, 0.22, -0.30)
+			outfit_node.add_child(shirt)
+			
+			# Left slanted lapel
+			var l_lapel = MeshInstance3D.new()
+			var lapel_mesh = BoxMesh.new()
+			lapel_mesh.size = Vector3(0.06, 0.42, 0.03)
+			l_lapel.mesh = lapel_mesh
+			l_lapel.material_override = load("res://materials/armor_suit.tres")
+			l_lapel.position = Vector3(-0.09, 0.18, -0.31)
+			l_lapel.rotation_degrees = Vector3(0, 5, 20)
+			outfit_node.add_child(l_lapel)
+			
+			# Right slanted lapel
+			var r_lapel = MeshInstance3D.new()
+			r_lapel.mesh = lapel_mesh
+			r_lapel.material_override = load("res://materials/armor_suit.tres")
+			r_lapel.position = Vector3(0.09, 0.18, -0.31)
+			r_lapel.rotation_degrees = Vector3(0, -5, -20)
+			outfit_node.add_child(r_lapel)
+			
+			# Red Bow Tie - Center Knot
+			var tie_knot = MeshInstance3D.new()
+			var knot_mesh = BoxMesh.new()
+			knot_mesh.size = Vector3(0.05, 0.05, 0.04)
+			tie_knot.mesh = knot_mesh
+			tie_knot.material_override = load("res://materials/armor_cape.tres") # Red
+			tie_knot.position = Vector3(0, 0.36, -0.32)
+			outfit_node.add_child(tie_knot)
+			
+			# Red Bow Tie - Left Wing
+			var tie_l = MeshInstance3D.new()
+			var wing_mesh = PrismMesh.new()
+			wing_mesh.size = Vector3(0.06, 0.1, 0.03)
+			tie_l.mesh = wing_mesh
+			tie_l.material_override = load("res://materials/armor_cape.tres")
+			tie_l.position = Vector3(-0.06, 0.36, -0.32)
+			tie_l.rotation_degrees = Vector3(0, 0, -90) # Point tip to center
+			outfit_node.add_child(tie_l)
+			
+			# Red Bow Tie - Right Wing
+			var tie_r = MeshInstance3D.new()
+			tie_r.mesh = wing_mesh
+			tie_r.material_override = load("res://materials/armor_cape.tres")
+			tie_r.position = Vector3(0.06, 0.36, -0.32)
+			tie_r.rotation_degrees = Vector3(0, 0, 90) # Point tip to center
+			outfit_node.add_child(tie_r)
+			
+			# Gold Button at the waist
+			var button = MeshInstance3D.new()
+			var btn_mesh = CylinderMesh.new()
+			btn_mesh.top_radius = 0.025
+			btn_mesh.bottom_radius = 0.025
+			btn_mesh.height = 0.015
+			button.mesh = btn_mesh
+			button.material_override = load("res://materials/armor_golden.tres")
+			button.position = Vector3(0, -0.05, -0.32)
+			button.rotation_degrees = Vector3(90, 0, 0)
+			outfit_node.add_child(button)
 
 	# 3. SHOES
 	if Global.equipped_shoes != "none":
