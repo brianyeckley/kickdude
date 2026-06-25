@@ -193,21 +193,72 @@ func update_armor():
 			outfit_node.add_child(cape)
 			
 		elif Global.equipped_outfit == "ninja":
-			var mask = MeshInstance3D.new()
-			var mask_mesh = BoxMesh.new()
-			mask_mesh.size = Vector3(0.4, 0.12, 0.35)
-			mask.mesh = mask_mesh
-			mask.material_override = load("res://materials/armor_ninja.tres")
-			mask.position = Vector3(0, 0.7, -0.12)
-			outfit_node.add_child(mask)
+			# 1. Head Cowl wrapping the player's head
+			var cowl = MeshInstance3D.new()
+			var cowl_mesh = SphereMesh.new()
+			cowl_mesh.radius = 0.26
+			cowl_mesh.height = 0.52
+			cowl.mesh = cowl_mesh
+			cowl.material_override = load("res://materials/armor_ninja.tres") # Black
+			cowl.name = "NinjaCowl"
+			head.add_child(cowl)
 			
-			var shoulders = MeshInstance3D.new()
-			var pad_mesh = BoxMesh.new()
-			pad_mesh.size = Vector3(0.85, 0.12, 0.25)
-			shoulders.mesh = pad_mesh
-			shoulders.material_override = load("res://materials/armor_ninja.tres")
-			shoulders.position = Vector3(0, 0.4, 0)
-			outfit_node.add_child(shoulders)
+			# Horizontal cyan slit showing eyes through the cowl
+			var slit = MeshInstance3D.new()
+			var slit_mesh = BoxMesh.new()
+			slit_mesh.size = Vector3(0.28, 0.08, 0.02)
+			slit.mesh = slit_mesh
+			# Use the cyan player body material for the eyes/skin showing through
+			slit.material_override = load("res://materials/player_body.tres")
+			slit.position = Vector3(0, 0.06, -0.245)
+			cowl.add_child(slit)
+
+			# 2. Black ninja Gi vest covering the torso capsule
+			var vest = MeshInstance3D.new()
+			var vest_mesh = CylinderMesh.new()
+			vest_mesh.top_radius = 0.31
+			vest_mesh.bottom_radius = 0.31
+			vest_mesh.height = 0.85
+			vest.mesh = vest_mesh
+			vest.material_override = load("res://materials/armor_ninja.tres")
+			vest.position = Vector3(0, 0.05, 0)
+			outfit_node.add_child(vest)
+			
+			# Red sash waist belt
+			var sash = MeshInstance3D.new()
+			var sash_mesh = CylinderMesh.new()
+			sash_mesh.top_radius = 0.32
+			sash_mesh.bottom_radius = 0.32
+			sash_mesh.height = 0.08
+			sash.mesh = sash_mesh
+			sash.material_override = load("res://materials/armor_cape.tres") # Glowing Red
+			sash.position = Vector3(0, -0.2, 0)
+			outfit_node.add_child(sash)
+
+			# Left slanted shoulder guard
+			var l_guard = MeshInstance3D.new()
+			var guard_mesh = BoxMesh.new()
+			guard_mesh.size = Vector3(0.18, 0.08, 0.25)
+			l_guard.mesh = guard_mesh
+			l_guard.material_override = load("res://materials/armor_ninja.tres")
+			l_guard.position = Vector3(-0.34, 0.38, 0)
+			l_guard.rotation_degrees = Vector3(0, 0, 15)
+			outfit_node.add_child(l_guard)
+			
+			# Right slanted shoulder guard
+			var r_guard = MeshInstance3D.new()
+			r_guard.mesh = guard_mesh
+			r_guard.material_override = load("res://materials/armor_ninja.tres")
+			r_guard.position = Vector3(0.34, 0.38, 0)
+			r_guard.rotation_degrees = Vector3(0, 0, -15)
+			outfit_node.add_child(r_guard)
+
+			# 3. Flowing wind-swept red scarf trailing from the collar
+			var scarf = MeshInstance3D.new()
+			scarf.mesh = generate_scarf_mesh()
+			scarf.material_override = load("res://materials/armor_cape.tres") # Red
+			scarf.position = Vector3(0.08, 0.42, 0.28) # Off-center flow
+			outfit_node.add_child(scarf)
 			
 		elif Global.equipped_outfit == "suit":
 			# Black shoulder pads to give the suit structure
@@ -514,6 +565,67 @@ func generate_cape_mesh() -> ArrayMesh:
 		st.add_vertex(p1_r)
 		
 		# Back faces (for double-sided visibility)
+		st.add_vertex(p0_l)
+		st.add_vertex(p0_r)
+		st.add_vertex(p1_l)
+		
+		st.add_vertex(p0_r)
+		st.add_vertex(p1_r)
+		st.add_vertex(p1_l)
+		
+	st.generate_normals()
+	return st.commit()
+
+func generate_scarf_mesh() -> ArrayMesh:
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	
+	var num_segments = 8
+	var top_width = 0.12
+	var bottom_width = 0.16
+	var total_length = 0.85
+	
+	var points = []
+	for i in range(num_segments + 1):
+		var t = float(i) / num_segments
+		var w = lerp(top_width, bottom_width, t)
+		var y = -0.15 * t # Drops slightly
+		
+		# Flows backward dynamically
+		var base_z = 0.75 * t
+		
+		# Wind sways: sways horizontally and ripples vertically
+		var wind_sway_x = 0.15 * sin(t * PI * 1.8)
+		var wind_ripple_z = 0.08 * sin(t * PI * 2.5)
+		
+		if i == 0:
+			wind_sway_x = 0.0
+			wind_ripple_z = 0.0
+			
+		var final_z = base_z + wind_ripple_z
+		
+		# Left and Right vertices of the scarf slice
+		var left_v = Vector3(-w / 2.0 + wind_sway_x, y, final_z)
+		var right_v = Vector3(w / 2.0 + wind_sway_x, y, final_z)
+		points.append([left_v, right_v])
+		
+	# Build geometry
+	for i in range(num_segments):
+		var p0_l = points[i][0]
+		var p0_r = points[i][1]
+		var p1_l = points[i+1][0]
+		var p1_r = points[i+1][1]
+		
+		# Front faces
+		st.add_vertex(p0_l)
+		st.add_vertex(p1_l)
+		st.add_vertex(p0_r)
+		
+		st.add_vertex(p0_r)
+		st.add_vertex(p1_l)
+		st.add_vertex(p1_r)
+		
+		# Back faces
 		st.add_vertex(p0_l)
 		st.add_vertex(p0_r)
 		st.add_vertex(p1_l)
