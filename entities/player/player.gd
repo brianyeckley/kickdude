@@ -184,36 +184,13 @@ func update_armor():
 			r_strap.rotation_degrees = Vector3(10, 0, 0)
 			outfit_node.add_child(r_strap)
 
-			# Segmented flowing cape
-			# Top segment (at shoulders)
-			var cape_top = MeshInstance3D.new()
-			var top_mesh = BoxMesh.new()
-			top_mesh.size = Vector3(0.4, 0.25, 0.03)
-			cape_top.mesh = top_mesh
-			cape_top.material_override = load("res://materials/armor_cape.tres")
-			cape_top.position = Vector3(0, 0.35, 0.28)
-			cape_top.rotation_degrees = Vector3(15, 0, 0)
-			outfit_node.add_child(cape_top)
-			
-			# Middle segment (drapes further back)
-			var cape_mid = MeshInstance3D.new()
-			var mid_mesh = BoxMesh.new()
-			mid_mesh.size = Vector3(0.48, 0.3, 0.03)
-			cape_mid.mesh = mid_mesh
-			cape_mid.material_override = load("res://materials/armor_cape.tres")
-			cape_mid.position = Vector3(0, -0.22, 0.03)
-			cape_mid.rotation_degrees = Vector3(18, 0, 0)
-			cape_top.add_child(cape_mid)
-			
-			# Bottom segment (flares out at the hem)
-			var cape_bot = MeshInstance3D.new()
-			var bot_mesh = BoxMesh.new()
-			bot_mesh.size = Vector3(0.56, 0.35, 0.03)
-			cape_bot.mesh = bot_mesh
-			cape_bot.material_override = load("res://materials/armor_cape.tres")
-			cape_bot.position = Vector3(0, -0.26, 0.04)
-			cape_bot.rotation_degrees = Vector3(22, 0, 0)
-			cape_mid.add_child(cape_bot)
+			# Single smooth, wind-blown, curved cape mesh
+			var cape = MeshInstance3D.new()
+			cape.mesh = generate_cape_mesh()
+			cape.material_override = load("res://materials/armor_cape.tres")
+			# Position it high on the back near the neck/shoulders
+			cape.position = Vector3(0, 0.44, 0.28)
+			outfit_node.add_child(cape)
 			
 		elif Global.equipped_outfit == "ninja":
 			var mask = MeshInstance3D.new()
@@ -414,3 +391,68 @@ func perform_hit_check():
 				
 	if hit_any:
 		AudioManager.play_sfx_kick()
+
+func generate_cape_mesh() -> ArrayMesh:
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	
+	var num_segments = 8
+	var top_width = 0.36
+	var bottom_width = 0.65
+	var total_length = 0.95
+	
+	# Generate points for each horizontal segment slice
+	var points = []
+	for i in range(num_segments + 1):
+		var t = float(i) / num_segments
+		var w = lerp(top_width, bottom_width, t)
+		var y = -total_length * t
+		
+		# Base curve: folds backward progressively
+		var base_z = 0.28 * (t * t)
+		
+		# Wind sway: sways to the side (X) and ripples back and forth (Z)
+		# We use sine functions to create a dynamic frozen-ripple shape
+		var wind_sway_x = 0.08 * sin(t * PI * 1.5)
+		var wind_ripple_z = 0.06 * sin(t * PI * 2.2)
+		
+		# For the top segment (i == 0), keep displacement 0 so it attaches perfectly to the neck/shoulders
+		if i == 0:
+			wind_sway_x = 0.0
+			wind_ripple_z = 0.0
+			
+		var final_z = base_z + wind_ripple_z
+		
+		# Left and Right vertices of the slice
+		var left_v = Vector3(-w / 2.0 + wind_sway_x, y, final_z)
+		var right_v = Vector3(w / 2.0 + wind_sway_x, y, final_z)
+		
+		points.append([left_v, right_v])
+		
+	# Build the triangles using the points
+	for i in range(num_segments):
+		var p0_l = points[i][0]
+		var p0_r = points[i][1]
+		var p1_l = points[i+1][0]
+		var p1_r = points[i+1][1]
+		
+		# Front faces
+		st.add_vertex(p0_l)
+		st.add_vertex(p1_l)
+		st.add_vertex(p0_r)
+		
+		st.add_vertex(p0_r)
+		st.add_vertex(p1_l)
+		st.add_vertex(p1_r)
+		
+		# Back faces (for double-sided visibility)
+		st.add_vertex(p0_l)
+		st.add_vertex(p0_r)
+		st.add_vertex(p1_l)
+		
+		st.add_vertex(p0_r)
+		st.add_vertex(p1_r)
+		st.add_vertex(p1_l)
+		
+	st.generate_normals()
+	return st.commit()
