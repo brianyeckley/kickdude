@@ -1,9 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://dsugujb4k0bhg"]
 
-[ext_resource type="Script" path="res://scenes/main_menu/main_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cod2d4ergdeek" path="res://scenes/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
 [ext_resource type="Material" path="res://materials/floor_grid.tres" id="3_floor_grid"]
-[ext_resource type="Texture2D" path="res://assets/images/logo.png" id="4_logo"]
+[ext_resource type="Texture2D" uid="uid://bqowk2fon5x4r" path="res://assets/images/logo.png" id="4_logo"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -15,7 +15,7 @@ glow_bloom = 0.1
 [sub_resource type="PlaneMesh" id="PlaneMesh_1"]
 size = Vector2(10, 10)
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1752766547]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,7 +24,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=41695485]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -34,52 +34,50 @@ offset_left = -640.0
 grow_horizontal = 0
 grow_vertical = 2
 
-[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1392988798]
 handle_input_locally = false
 size = Vector2i(640, 720)
 render_target_update_mode = 4
 
-[node name="PreviewWorld" type="Node3D" parent="SubViewportContainer/SubViewport"]
+[node name="PreviewWorld" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=1247224265]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/PreviewWorld"]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/PreviewWorld" unique_id=414132509]
 environment = SubResource("Environment_1")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport/PreviewWorld"]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport/PreviewWorld" unique_id=1306318071]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 5, 0)
 light_energy = 0.7
 
-[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/PreviewWorld"]
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/PreviewWorld" unique_id=1259426590]
 transform = Transform3D(0.965926, -0.0669873, 0.25, 0, 0.965926, 0.258819, -0.258819, -0.25, 0.933013, 0.7, 1.5, 2.2)
 fov = 60.0
 
-[node name="Floor" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/PreviewWorld"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+[node name="Floor" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/PreviewWorld" unique_id=2005471214]
 mesh = SubResource("PlaneMesh_1")
 surface_material_override/0 = ExtResource("3_floor_grid")
 
-[node name="Player" parent="SubViewportContainer/SubViewport/PreviewWorld" instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+[node name="Player" parent="SubViewportContainer/SubViewport/PreviewWorld" unique_id=977225504 instance=ExtResource("2_player")]
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=578661122]
 
-[node name="Background" type="ColorRect" parent="UI"]
+[node name="Background" type="ColorRect" parent="UI" unique_id=491692489]
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 640.0
 grow_vertical = 2
 color = Color(0.015, 0.015, 0.035, 0.8)
 
-[node name="Logo" type="TextureRect" parent="UI"]
+[node name="Logo" type="TextureRect" parent="UI" unique_id=130943207]
 self_modulate = Color(1, 1, 1, 0.8)
-offset_left = -40.0
-offset_top = -50.0
-offset_right = 680.0
-offset_bottom = 350.0
+offset_left = -41.0
+offset_top = -75.0
+offset_right = 679.0
+offset_bottom = 325.0
 texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MainPanel" type="VBoxContainer" parent="UI"]
+[node name="MainPanel" type="VBoxContainer" parent="UI" unique_id=1711416703]
 offset_left = 60.0
 offset_top = 230.0
 offset_right = 580.0
@@ -87,37 +85,37 @@ offset_bottom = 650.0
 theme_override_constants/separation = 15
 alignment = 1
 
-[node name="StartButton" type="Button" parent="UI/MainPanel"]
+[node name="StartButton" type="Button" parent="UI/MainPanel" unique_id=1571310895]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "START GAME"
 
-[node name="CustomizationButton" type="Button" parent="UI/MainPanel"]
+[node name="CustomizationButton" type="Button" parent="UI/MainPanel" unique_id=78292083]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "ARMOR CUSTOMIZATION"
 
-[node name="HighScoresButton" type="Button" parent="UI/MainPanel"]
+[node name="HighScoresButton" type="Button" parent="UI/MainPanel" unique_id=1769372852]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "HIGH SCORES"
 
-[node name="SettingsButton" type="Button" parent="UI/MainPanel"]
+[node name="SettingsButton" type="Button" parent="UI/MainPanel" unique_id=851077021]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "SETTINGS"
 
-[node name="QuitButton" type="Button" parent="UI/MainPanel"]
+[node name="QuitButton" type="Button" parent="UI/MainPanel" unique_id=1408907853]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "QUIT"
 
-[node name="CustomizationPanel" type="VBoxContainer" parent="UI"]
+[node name="CustomizationPanel" type="VBoxContainer" parent="UI" unique_id=1436410056]
 visible = false
 offset_left = 60.0
 offset_top = 40.0
@@ -125,69 +123,69 @@ offset_right = 580.0
 offset_bottom = 680.0
 theme_override_constants/separation = 15
 
-[node name="Title" type="Label" parent="UI/CustomizationPanel"]
+[node name="Title" type="Label" parent="UI/CustomizationPanel" unique_id=1572266068]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0, 1)
 theme_override_font_sizes/font_size = 40
 text = "ARMOR GEAR"
 
-[node name="MaxScoreLabel" type="Label" parent="UI/CustomizationPanel"]
+[node name="MaxScoreLabel" type="Label" parent="UI/CustomizationPanel" unique_id=47193890]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "BEST SCORE: 0"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="UI/CustomizationPanel"]
+[node name="ScrollContainer" type="ScrollContainer" parent="UI/CustomizationPanel" unique_id=24699503]
 custom_minimum_size = Vector2(0, 440)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="VBox" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer"]
+[node name="VBox" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer" unique_id=1083892480]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="HatsSection" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox"]
+[node name="HatsSection" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox" unique_id=683985860]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/CustomizationPanel/ScrollContainer/VBox/HatsSection"]
+[node name="Label" type="Label" parent="UI/CustomizationPanel/ScrollContainer/VBox/HatsSection" unique_id=727890497]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "HATS"
 
-[node name="Grid" type="HBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox/HatsSection"]
+[node name="Grid" type="HBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox/HatsSection" unique_id=69212277]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="OutfitsSection" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox"]
+[node name="OutfitsSection" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox" unique_id=1043944688]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/CustomizationPanel/ScrollContainer/VBox/OutfitsSection"]
+[node name="Label" type="Label" parent="UI/CustomizationPanel/ScrollContainer/VBox/OutfitsSection" unique_id=2120969367]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "OUTFITS"
 
-[node name="Grid" type="HBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox/OutfitsSection"]
+[node name="Grid" type="HBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox/OutfitsSection" unique_id=1247492903]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ShoesSection" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox"]
+[node name="ShoesSection" type="VBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox" unique_id=1337747099]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/CustomizationPanel/ScrollContainer/VBox/ShoesSection"]
+[node name="Label" type="Label" parent="UI/CustomizationPanel/ScrollContainer/VBox/ShoesSection" unique_id=198286166]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "SHOES"
 
-[node name="Grid" type="HBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox/ShoesSection"]
+[node name="Grid" type="HBoxContainer" parent="UI/CustomizationPanel/ScrollContainer/VBox/ShoesSection" unique_id=488078805]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="BackButton" type="Button" parent="UI/CustomizationPanel"]
+[node name="BackButton" type="Button" parent="UI/CustomizationPanel" unique_id=1538794702]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "BACK TO MENU"
 
-[node name="HighScoresPanel" type="VBoxContainer" parent="UI"]
+[node name="HighScoresPanel" type="VBoxContainer" parent="UI" unique_id=1712285419]
 visible = false
 offset_left = 60.0
 offset_top = 80.0
@@ -195,27 +193,27 @@ offset_right = 580.0
 offset_bottom = 650.0
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="UI/HighScoresPanel"]
+[node name="Title" type="Label" parent="UI/HighScoresPanel" unique_id=1210955394]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0, 1)
 theme_override_font_sizes/font_size = 40
 text = "HIGH SCORES"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="UI/HighScoresPanel"]
+[node name="ScrollContainer" type="ScrollContainer" parent="UI/HighScoresPanel" unique_id=1939901539]
 custom_minimum_size = Vector2(0, 380)
 layout_mode = 2
 
-[node name="ScoresList" type="VBoxContainer" parent="UI/HighScoresPanel/ScrollContainer"]
+[node name="ScoresList" type="VBoxContainer" parent="UI/HighScoresPanel/ScrollContainer" unique_id=929411807]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="BackButton" type="Button" parent="UI/HighScoresPanel"]
+[node name="BackButton" type="Button" parent="UI/HighScoresPanel" unique_id=311138323]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "BACK TO MENU"
 
-[node name="SettingsPanel" type="VBoxContainer" parent="UI"]
+[node name="SettingsPanel" type="VBoxContainer" parent="UI" unique_id=2084693847]
 visible = false
 offset_left = 60.0
 offset_top = 100.0
@@ -224,13 +222,13 @@ offset_bottom = 650.0
 theme_override_constants/separation = 30
 alignment = 1
 
-[node name="Title" type="Label" parent="UI/SettingsPanel"]
+[node name="Title" type="Label" parent="UI/SettingsPanel" unique_id=462345492]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "SETTINGS"
 horizontal_alignment = 1
 
-[node name="Info" type="Label" parent="UI/SettingsPanel"]
+[node name="Info" type="Label" parent="UI/SettingsPanel" unique_id=407523688]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "CONTROLS:
@@ -244,7 +242,7 @@ SETTINGS DATA:
 (Settings configuration is placeholder for now.)"
 horizontal_alignment = 1
 
-[node name="BackButton" type="Button" parent="UI/SettingsPanel"]
+[node name="BackButton" type="Button" parent="UI/SettingsPanel" unique_id=1804299325]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
