@@ -222,10 +222,10 @@ func update_armor():
 			# Black jacket back
 			var jacket_back = MeshInstance3D.new()
 			var back_mesh = BoxMesh.new()
-			back_mesh.size = Vector3(0.56, 0.75, 0.03)
+			back_mesh.size = Vector3(0.62, 0.75, 0.06)
 			jacket_back.mesh = back_mesh
 			jacket_back.material_override = load("res://materials/armor_suit.tres")
-			jacket_back.position = Vector3(0, 0.04, 0.28)
+			jacket_back.position = Vector3(0, 0.04, 0.29)
 			outfit_node.add_child(jacket_back)
 			
 			# White shirt insert
