@@ -363,37 +363,14 @@ func update_armor():
 				var foot_mesh = BoxMesh.new()
 				foot_mesh.size = Vector3(0.16, 0.12, 0.3)
 				left_foot_node.mesh = foot_mesh
-				left_foot_node.material_override = shoe_mat
+				if Global.equipped_shoes == "rocket":
+					left_foot_node.material_override = load("res://materials/armor_ninja.tres") # Black base
+				else:
+					left_foot_node.material_override = shoe_mat
 				left_foot_node.position = Vector3(0, -0.15, -0.08)
 				left_leg.add_child(left_foot_node)
+				_customize_shoe(left_foot_node, Global.equipped_shoes, shoe_mat, -1)
 				
-				if Global.equipped_shoes == "spikes":
-					var spike = MeshInstance3D.new()
-					var spike_mesh = CylinderMesh.new()
-					spike_mesh.top_radius = 0.0
-					spike_mesh.bottom_radius = 0.04
-					spike_mesh.height = 0.12
-					spike.mesh = spike_mesh
-					spike.material_override = shoe_mat
-					spike.position = Vector3(0, 0, -0.18)
-					spike.rotation_degrees = Vector3(-90, 0, 0)
-					left_foot_node.add_child(spike)
-				elif Global.equipped_shoes == "rocket":
-					var flame = MeshInstance3D.new()
-					var flame_mesh = CylinderMesh.new()
-					flame_mesh.top_radius = 0.04
-					flame_mesh.bottom_radius = 0.01
-					flame_mesh.height = 0.15
-					flame.mesh = flame_mesh
-					var flame_mat = StandardMaterial3D.new()
-					flame_mat.albedo_color = Color(1.0, 0.4, 0.0, 1.0)
-					flame_mat.emission_enabled = true
-					flame_mat.emission = Color(1.0, 0.3, 0.0, 1.0)
-					flame_mat.emission_energy_multiplier = 2.0
-					flame.material_override = flame_mat
-					flame.position = Vector3(0, -0.06, 0.1)
-					left_foot_node.add_child(flame)
-					
 			# Right Shoe
 			var right_leg = right_leg_pivot.get_node_or_null("Leg")
 			if right_leg:
@@ -401,38 +378,19 @@ func update_armor():
 				var foot_mesh = BoxMesh.new()
 				foot_mesh.size = Vector3(0.16, 0.12, 0.3)
 				right_foot_node.mesh = foot_mesh
-				right_foot_node.material_override = shoe_mat
+				if Global.equipped_shoes == "rocket":
+					right_foot_node.material_override = load("res://materials/armor_ninja.tres") # Black base
+				else:
+					right_foot_node.material_override = shoe_mat
 				right_foot_node.position = Vector3(0, -0.15, -0.08)
 				right_leg.add_child(right_foot_node)
-				
-				if Global.equipped_shoes == "spikes":
-					var spike = MeshInstance3D.new()
-					var spike_mesh = CylinderMesh.new()
-					spike_mesh.top_radius = 0.0
-					spike_mesh.bottom_radius = 0.04
-					spike_mesh.height = 0.12
-					spike.mesh = spike_mesh
-					spike.material_override = shoe_mat
-					spike.position = Vector3(0, 0, -0.18)
-					spike.rotation_degrees = Vector3(-90, 0, 0)
-					right_foot_node.add_child(spike)
-				elif Global.equipped_shoes == "rocket":
-					var flame = MeshInstance3D.new()
-					var flame_mesh = CylinderMesh.new()
-					flame_mesh.top_radius = 0.04
-					flame_mesh.bottom_radius = 0.01
-					flame_mesh.height = 0.15
-					flame.mesh = flame_mesh
-					var flame_mat = StandardMaterial3D.new()
-					flame_mat.albedo_color = Color(1.0, 0.4, 0.0, 1.0)
-					flame_mat.emission_enabled = true
-					flame_mat.emission = Color(1.0, 0.3, 0.0, 1.0)
-					flame_mat.emission_energy_multiplier = 2.0
-					flame.material_override = flame_mat
-					flame.position = Vector3(0, -0.06, 0.1)
-					right_foot_node.add_child(flame)
+				_customize_shoe(right_foot_node, Global.equipped_shoes, shoe_mat, 1)
 
 func _process(delta):
+	# Animate rocket boots if equipped
+	if Global.equipped_shoes == "rocket":
+		animate_rocket_boots(delta)
+		
 	if is_kicking:
 		return
 		
@@ -636,3 +594,103 @@ func generate_scarf_mesh() -> ArrayMesh:
 		
 	st.generate_normals()
 	return st.commit()
+
+func _customize_shoe(foot_node: MeshInstance3D, type: String, mat: Material, side_sign: int):
+	if type == "spikes":
+		var spike = MeshInstance3D.new()
+		var spike_mesh = CylinderMesh.new()
+		spike_mesh.top_radius = 0.0
+		spike_mesh.bottom_radius = 0.04
+		spike_mesh.height = 0.12
+		spike.mesh = spike_mesh
+		spike.material_override = mat
+		spike.position = Vector3(0, 0, -0.18)
+		spike.rotation_degrees = Vector3(-90, 0, 0)
+		foot_node.add_child(spike)
+		
+	elif type == "golden":
+		# Golden wing on outer side
+		var wing = MeshInstance3D.new()
+		var wing_mesh = PrismMesh.new()
+		wing_mesh.size = Vector3(0.02, 0.12, 0.16)
+		wing.mesh = wing_mesh
+		wing.material_override = mat
+		wing.position = Vector3(0.09 * side_sign, 0.05, 0.06)
+		wing.rotation_degrees = Vector3(0, 90 * side_sign, 15 * side_sign)
+		foot_node.add_child(wing)
+		
+		# Golden ankle cuff
+		var cuff = MeshInstance3D.new()
+		var cuff_mesh = BoxMesh.new()
+		cuff_mesh.size = Vector3(0.18, 0.04, 0.18)
+		cuff.mesh = cuff_mesh
+		cuff.material_override = mat
+		cuff.position = Vector3(0, 0.07, 0)
+		foot_node.add_child(cuff)
+		
+	elif type == "rocket":
+		# Neon green fuel cell on top
+		var cell = MeshInstance3D.new()
+		var cell_mesh = BoxMesh.new()
+		cell_mesh.size = Vector3(0.14, 0.03, 0.18)
+		cell.mesh = cell_mesh
+		cell.material_override = mat # Green rocket material
+		cell.position = Vector3(0, 0.07, -0.04)
+		foot_node.add_child(cell)
+		
+		# Thruster nozzle at the heel
+		var nozzle = MeshInstance3D.new()
+		var nozzle_mesh = CylinderMesh.new()
+		nozzle_mesh.top_radius = 0.045
+		nozzle_mesh.bottom_radius = 0.045
+		nozzle_mesh.height = 0.08
+		nozzle.mesh = nozzle_mesh
+		nozzle.material_override = load("res://materials/armor_viking.tres") # Steel grey
+		nozzle.position = Vector3(0, -0.06, 0.1)
+		nozzle.name = "Nozzle"
+		foot_node.add_child(nozzle)
+		
+		# Orange-red flame
+		var flame = MeshInstance3D.new()
+		var flame_mesh = CylinderMesh.new()
+		flame_mesh.top_radius = 0.035
+		flame_mesh.bottom_radius = 0.005
+		flame_mesh.height = 0.25
+		flame.mesh = flame_mesh
+		flame.name = "Flame"
+		
+		var flame_mat = StandardMaterial3D.new()
+		flame_mat.albedo_color = Color(1.0, 0.4, 0.0, 1.0)
+		flame_mat.emission_enabled = true
+		flame_mat.emission = Color(1.0, 0.3, 0.0, 1.0)
+		flame_mat.emission_energy_multiplier = 2.0
+		flame.material_override = flame_mat
+		flame.position = Vector3(0, -0.15, 0)
+		nozzle.add_child(flame)
+
+func animate_rocket_boots(delta):
+	var l_flame = null
+	var r_flame = null
+	
+	if is_instance_valid(left_foot_node):
+		var nozzle = left_foot_node.get_node_or_null("Nozzle")
+		if nozzle:
+			l_flame = nozzle.get_node_or_null("Flame")
+			
+	if is_instance_valid(right_foot_node):
+		var nozzle = right_foot_node.get_node_or_null("Nozzle")
+		if nozzle:
+			r_flame = nozzle.get_node_or_null("Flame")
+			
+	var base_scale_y = 1.0
+	if is_kicking:
+		base_scale_y = 3.0
+		
+	var time_val = Time.get_ticks_msec() * 0.03
+	var flicker_y = base_scale_y * (1.0 + 0.2 * sin(time_val) + randf_range(-0.15, 0.15))
+	var flicker_xz = 1.0 + 0.08 * cos(time_val * 1.5)
+	
+	if l_flame:
+		l_flame.scale = Vector3(flicker_xz, flicker_y, flicker_xz)
+	if r_flame:
+		r_flame.scale = Vector3(flicker_xz, flicker_y, flicker_xz)
