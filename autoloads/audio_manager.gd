@@ -2,7 +2,7 @@ extends Node
 
 var menu_music_player: AudioStreamPlayer
 var game_music_player: AudioStreamPlayer
-var kick_sfx = preload("res://sfx_kick.wav")
+var kick_sfx = preload("res://assets/sfx/sfx_kick.wav")
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS

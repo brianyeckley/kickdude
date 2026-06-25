@@ -48,7 +48,7 @@ func _process(delta):
 		preview_player.visuals.rotate_y(deg_to_rad(35 * delta))
 
 func _on_start_button_pressed():
-	get_tree().change_scene_to_file("res://game.tscn")
+	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
 
 func _on_customization_button_pressed():
 	build_customization_ui() # Rebuild to catch new unlocks

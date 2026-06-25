@@ -11,13 +11,13 @@ config_version=5
 [application]
 
 config/name="Kickdude!"
-run/main_scene="res://main_menu.tscn"
+run/main_scene="res://scenes/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 
 [autoload]
 
-Global="*res://global.gd"
-AudioManager="*res://audio_manager.gd"
+Global="*res://autoloads/global.gd"
+AudioManager="*res://autoloads/audio_manager.gd"
 
 [display]
 

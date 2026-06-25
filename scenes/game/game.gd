@@ -25,7 +25,7 @@ var active_char_index = 0
 var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_!"
 var letter_indices = [0, 0, 0]
 
-var enemy_scene = preload("res://enemy.tscn")
+var enemy_scene = preload("res://entities/enemy/enemy.tscn")
 
 func _ready():
 	Global.current_score = 0
@@ -160,10 +160,10 @@ func handle_initials_input():
 		if Input.is_action_just_pressed("ui_accept"):
 			var initials = letters[letter_indices[0]] + letters[letter_indices[1]] + letters[letter_indices[2]]
 			Global.add_high_score(initials, score)
-			get_tree().change_scene_to_file("res://main_menu.tscn")
+			get_tree().change_scene_to_file("res://scenes/main_menu/main_menu.tscn")
 	else:
 		if Input.is_action_just_pressed("ui_accept"):
-			get_tree().change_scene_to_file("res://main_menu.tscn")
+			get_tree().change_scene_to_file("res://scenes/main_menu/main_menu.tscn")
 
 var current_scenery_idx = 0
 

@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dpq2omdrlfmfe"
-path="res://.godot/imported/sfx_kick.wav-866c791c9876e4a64d73494be9b3408f.sample"
+path="res://.godot/imported/sfx_kick.wav-1f86f58e0df37de110c76533950d513f.sample"
 
 [deps]
 
-source_file="res://sfx_kick.wav"
-dest_files=["res://.godot/imported/sfx_kick.wav-866c791c9876e4a64d73494be9b3408f.sample"]
+source_file="res://assets/sfx/sfx_kick.wav"
+dest_files=["res://.godot/imported/sfx_kick.wav-1f86f58e0df37de110c76533950d513f.sample"]
 
 [params]
 
