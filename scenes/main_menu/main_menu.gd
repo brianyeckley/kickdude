@@ -41,6 +41,8 @@ func _ready():
 	build_high_scores_ui()
 	
 	AudioManager.play_menu()
+	
+	$UI/MainPanel/StartButton.grab_focus()
 
 func _process(delta):
 	# Rotate the player showcase model slowly
@@ -54,15 +56,18 @@ func _on_customization_button_pressed():
 	build_customization_ui() # Rebuild to catch new unlocks
 	main_buttons.hide()
 	customization_panel.show()
+	$UI/CustomizationPanel/BackButton.grab_focus()
 
 func _on_high_scores_button_pressed():
 	build_high_scores_ui()
 	main_buttons.hide()
 	high_scores_panel.show()
+	$UI/HighScoresPanel/BackButton.grab_focus()
 
 func _on_settings_button_pressed():
 	main_buttons.hide()
 	settings_panel.show()
+	$UI/SettingsPanel/BackButton.grab_focus()
 
 func _on_quit_button_pressed():
 	get_tree().quit()
@@ -72,6 +77,7 @@ func _on_back_pressed():
 	high_scores_panel.hide()
 	settings_panel.hide()
 	main_buttons.show()
+	$UI/MainPanel/StartButton.grab_focus()
 
 func build_high_scores_ui():
 	# Clear previous listings

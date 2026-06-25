@@ -21,6 +21,8 @@ func toggle_pause():
 	var new_paused = not get_tree().paused
 	get_tree().paused = new_paused
 	visible = new_paused
+	if visible:
+		$VBox/ResumeButton.grab_focus()
 
 func _on_resume_pressed():
 	get_tree().paused = false
