@@ -2,7 +2,6 @@ extends Node3D
 
 @onready var player = $Player
 @onready var hud_score_label = $HUD/ScoreLabel
-@onready var hud_combo_label = $HUD/ComboLabel
 @onready var game_over_panel = $GameOverPanel
 @onready var final_score_label = $GameOverPanel/FinalScoreLabel
 @onready var initials_label_0 = $GameOverPanel/InitialsContainer/Letter0
@@ -95,11 +94,6 @@ func _on_enemy_kicked(enemy):
 
 func update_hud():
 	hud_score_label.text = "SCORE: %d" % score
-	if combo > 1:
-		hud_combo_label.text = "COMBO x%d!" % combo
-		hud_combo_label.show()
-	else:
-		hud_combo_label.hide()
 
 func game_over():
 	if is_game_over:

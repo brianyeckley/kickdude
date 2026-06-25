@@ -71,32 +71,21 @@ color = Color(0.015, 0.015, 0.035, 0.8)
 
 [node name="Logo" type="TextureRect" parent="UI"]
 self_modulate = Color(1, 1, 1, 0.8)
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 640.0
-offset_bottom = 380.0
+offset_left = -40.0
+offset_top = -50.0
+offset_right = 680.0
+offset_bottom = 350.0
 texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="MainPanel" type="VBoxContainer" parent="UI"]
 offset_left = 60.0
-offset_top = 270.0
+offset_top = 230.0
 offset_right = 580.0
-offset_bottom = 690.0
+offset_bottom = 650.0
 theme_override_constants/separation = 15
 alignment = 1
-
-[node name="Subtitle" type="Label" parent="UI/MainPanel"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.5, 0.6, 1)
-theme_override_font_sizes/font_size = 18
-text = "KICK IN 4 DIRECTIONS TO SURVIVE"
-horizontal_alignment = 1
-
-[node name="Spacer" type="Control" parent="UI/MainPanel"]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
 
 [node name="StartButton" type="Button" parent="UI/MainPanel"]
 custom_minimum_size = Vector2(0, 60)
