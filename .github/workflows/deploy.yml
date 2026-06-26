@@ -1,0 +1,48 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Godot Web Export
+        uses: firebelley/godot-export@v6.0.0
+        with:
+          godot_version: 4.6.3
+          export_preset_name: Web
+          # Output is written to build/web by default as defined in export_presets.cfg
+          relative_project_path: ./
+          use_headless: true
+
+      - name: Inject coi-serviceworker for SharedArrayBuffer Support
+        run: |
+          # Download coi-serviceworker
+          wget -q https://raw.githubusercontent.com/gzguidoti/coi-serviceworker/master/coi-serviceworker.js -O build/web/coi-serviceworker.js
+          # Inject script tag into index.html head
+          sed -i 's|<head>|<head><script src="coi-serviceworker.js"></script>|g' build/web/index.html
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
