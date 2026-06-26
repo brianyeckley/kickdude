@@ -14,6 +14,9 @@ extends Control
 @onready var shoes_container = $UI/CustomizationPanel/ScrollContainer/VBox/ShoesSection/Grid
 @onready var max_score_label = $UI/CustomizationPanel/MaxScoreLabel
 
+var music_slider: HSlider
+var sfx_slider: HSlider
+
 func _ready():
 	# Connect buttons programmatically to prevent missing signals
 	$UI/MainPanel/StartButton.pressed.connect(_on_start_button_pressed)
@@ -41,6 +44,84 @@ func _ready():
 	build_high_scores_ui()
 	
 	AudioManager.play_menu()
+	
+	# Clean up settings placeholder text
+	$UI/SettingsPanel/Info.text = "CONTROLS:\n- UP/DOWN/LEFT/RIGHT or WASD to Kick!\n- Arrow keys / Enter for initials entry.\n\nSETTINGS DATA:\n- Game runs in Full HD.\n- High score data saved locally."
+	
+	# Construct settings UI controls programmatically
+	var music_container = VBoxContainer.new()
+	music_container.add_theme_constant_override("separation", 8)
+	
+	var music_label = Label.new()
+	music_label.text = "Music Volume: %d%%" % int(Global.music_volume * 100)
+	music_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	music_label.add_theme_font_size_override("font_size", 20)
+	
+	music_slider = HSlider.new()
+	music_slider.min_value = 0.0
+	music_slider.max_value = 1.0
+	music_slider.step = 0.05
+	music_slider.value = Global.music_volume
+	music_slider.custom_minimum_size = Vector2(300, 0)
+	music_slider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	
+	music_container.add_child(music_label)
+	music_container.add_child(music_slider)
+	
+	settings_panel.add_child(music_container)
+	settings_panel.move_child(music_container, settings_panel.get_child_count() - 2)
+	
+	var sfx_container = VBoxContainer.new()
+	sfx_container.add_theme_constant_override("separation", 8)
+	
+	var sfx_label = Label.new()
+	sfx_label.text = "Effects Volume: %d%%" % int(Global.sfx_volume * 100)
+	sfx_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sfx_label.add_theme_font_size_override("font_size", 20)
+	
+	sfx_slider = HSlider.new()
+	sfx_slider.min_value = 0.0
+	sfx_slider.max_value = 1.0
+	sfx_slider.step = 0.05
+	sfx_slider.value = Global.sfx_volume
+	sfx_slider.custom_minimum_size = Vector2(300, 0)
+	sfx_slider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	
+	sfx_container.add_child(sfx_label)
+	sfx_container.add_child(sfx_slider)
+	
+	settings_panel.add_child(sfx_container)
+	settings_panel.move_child(sfx_container, settings_panel.get_child_count() - 2)
+	
+	# Connect slider events
+	music_slider.value_changed.connect(func(val):
+		Global.music_volume = val
+		Global.save_data()
+		AudioManager.set_music_volume(val)
+		music_label.text = "Music Volume: %d%%" % int(val * 100)
+	)
+	
+	sfx_slider.value_changed.connect(func(val):
+		Global.sfx_volume = val
+		Global.save_data()
+		AudioManager.set_sfx_volume(val)
+		sfx_label.text = "Effects Volume: %d%%" % int(val * 100)
+	)
+	
+	sfx_slider.drag_ended.connect(func(val_changed):
+		if val_changed:
+			AudioManager.play_sfx_kick()
+	)
+	
+	# Focus neighbors configuration for settings menu
+	music_slider.focus_neighbor_top = $UI/SettingsPanel/BackButton.get_path()
+	music_slider.focus_neighbor_bottom = sfx_slider.get_path()
+	
+	sfx_slider.focus_neighbor_top = music_slider.get_path()
+	sfx_slider.focus_neighbor_bottom = $UI/SettingsPanel/BackButton.get_path()
+	
+	$UI/SettingsPanel/BackButton.focus_neighbor_top = sfx_slider.get_path()
+	$UI/SettingsPanel/BackButton.focus_neighbor_bottom = music_slider.get_path()
 	
 	# Wrap focus between Start and Quit buttons
 	$UI/MainPanel/StartButton.focus_neighbor_top = $UI/MainPanel/QuitButton.get_path()
@@ -82,7 +163,10 @@ func _on_high_scores_button_pressed():
 func _on_settings_button_pressed():
 	main_buttons.hide()
 	settings_panel.show()
-	$UI/SettingsPanel/BackButton.grab_focus()
+	if is_instance_valid(music_slider):
+		music_slider.grab_focus()
+	else:
+		$UI/SettingsPanel/BackButton.grab_focus()
 
 func _on_quit_button_pressed():
 	get_tree().quit()

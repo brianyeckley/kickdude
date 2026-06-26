@@ -7,17 +7,58 @@ var kick_sfx = preload("res://assets/sfx/sfx_kick.wav")
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	
+	setup_audio_buses()
+	
 	menu_music_player = AudioStreamPlayer.new()
 	menu_music_player.stream = generate_menu_music()
-	menu_music_player.bus = "Master"
+	menu_music_player.bus = "Music"
 	menu_music_player.volume_db = -18.0 # Lower volume significantly so it doesn't blast ears!
 	add_child(menu_music_player)
 	
 	game_music_player = AudioStreamPlayer.new()
 	game_music_player.stream = generate_game_music()
-	game_music_player.bus = "Master"
+	game_music_player.bus = "Music"
 	game_music_player.volume_db = -18.0 # Lower volume significantly so it doesn't blast ears!
 	add_child(game_music_player)
+	
+	# Apply initial volume settings from Global
+	set_music_volume(Global.music_volume)
+	set_sfx_volume(Global.sfx_volume)
+
+func setup_audio_buses():
+	# Ensure "Music" bus exists
+	var music_idx = AudioServer.get_bus_index("Music")
+	if music_idx == -1:
+		AudioServer.add_bus()
+		music_idx = AudioServer.get_bus_count() - 1
+		AudioServer.set_bus_name(music_idx, "Music")
+		AudioServer.set_bus_send(music_idx, "Master")
+	
+	# Ensure "SFX" bus exists
+	var sfx_idx = AudioServer.get_bus_index("SFX")
+	if sfx_idx == -1:
+		AudioServer.add_bus()
+		sfx_idx = AudioServer.get_bus_count() - 1
+		AudioServer.set_bus_name(sfx_idx, "SFX")
+		AudioServer.set_bus_send(sfx_idx, "Master")
+
+func set_music_volume(value: float):
+	var bus_idx = AudioServer.get_bus_index("Music")
+	if bus_idx != -1:
+		if value <= 0.0:
+			AudioServer.set_bus_mute(bus_idx, true)
+		else:
+			AudioServer.set_bus_mute(bus_idx, false)
+			AudioServer.set_bus_volume_db(bus_idx, linear_to_db(value))
+
+func set_sfx_volume(value: float):
+	var bus_idx = AudioServer.get_bus_index("SFX")
+	if bus_idx != -1:
+		if value <= 0.0:
+			AudioServer.set_bus_mute(bus_idx, true)
+		else:
+			AudioServer.set_bus_mute(bus_idx, false)
+			AudioServer.set_bus_volume_db(bus_idx, linear_to_db(value))
 
 func play_menu():
 	if game_music_player.playing:
@@ -38,6 +79,7 @@ func stop_music():
 func play_sfx_kick():
 	var p = AudioStreamPlayer.new()
 	p.stream = kick_sfx
+	p.bus = "SFX"
 	p.volume_db = -6.0 # Subtle impact sound level
 	add_child(p)
 	p.play()
@@ -46,6 +88,7 @@ func play_sfx_kick():
 func play_sfx_game_over():
 	var p = AudioStreamPlayer.new()
 	p.stream = generate_game_over_sfx()
+	p.bus = "SFX"
 	p.volume_db = -8.0 # Balanced game over slide level
 	add_child(p)
 	p.play()

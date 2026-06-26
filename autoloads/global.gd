@@ -11,6 +11,10 @@ var equipped_hat: String = "none"
 var equipped_outfit: String = "none"
 var equipped_shoes: String = "none"
 
+# Audio settings
+var music_volume: float = 0.5
+var sfx_volume: float = 0.5
+
 # Current gameplay session score
 var current_score: int = 0
 
@@ -66,6 +70,9 @@ func load_data():
 		equipped_shoes = config.get_value("player", "equipped_shoes", "none")
 		
 		high_scores = config.get_value("scores", "high_scores", [])
+		
+		music_volume = config.get_value("audio", "music_volume", 0.5)
+		sfx_volume = config.get_value("audio", "sfx_volume", 0.5)
 	
 	# If high scores are empty, populate default arcade scores
 	if high_scores.is_empty():
@@ -85,6 +92,8 @@ func save_data():
 	config.set_value("player", "equipped_outfit", equipped_outfit)
 	config.set_value("player", "equipped_shoes", equipped_shoes)
 	config.set_value("scores", "high_scores", high_scores)
+	config.set_value("audio", "music_volume", music_volume)
+	config.set_value("audio", "sfx_volume", sfx_volume)
 	config.save(SAVE_PATH)
 
 func is_unlocked(category: String, item_id: String) -> bool:
