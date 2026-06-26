@@ -31,17 +31,27 @@ jobs:
           relative_export_path: build/web
           presets_to_export: Web
 
+      - name: List Build Files
+        run: |
+          find build -type f
+
       - name: Inject coi-serviceworker for SharedArrayBuffer Support
         run: |
-          # Download coi-serviceworker
-          wget -q https://raw.githubusercontent.com/gzuidhof/coi-serviceworker/master/coi-serviceworker.js -O build/web/coi-serviceworker.js
+          # Find index.html anywhere in the build directory
+          html_file=$(find build -name "index.html" | head -n 1)
+          html_dir=$(dirname "$html_file")
+          echo "Found HTML file at: $html_file"
+          echo "HTML directory is: $html_dir"
+          echo "HTML_DIR=$html_dir" >> $GITHUB_ENV
+          # Download coi-serviceworker to that directory
+          wget -q https://raw.githubusercontent.com/gzuidhof/coi-serviceworker/master/coi-serviceworker.js -O "$html_dir/coi-serviceworker.js"
           # Inject script tag into index.html head
-          sed -i 's|<head>|<head><script src="coi-serviceworker.js"></script>|g' build/web/index.html
+          sed -i 's|<head>|<head><script src="coi-serviceworker.js"></script>|g' "$html_file"
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: ${{ env.HTML_DIR }}
 
       - name: Deploy to GitHub Pages
         id: deployment
