@@ -25,11 +25,10 @@ jobs:
       - name: Godot Web Export
         uses: firebelley/godot-export@v6.0.0
         with:
-          godot_version: 4.6.3
-          export_preset_name: Web
-          # Output is written to build/web by default as defined in export_presets.cfg
+          godot_executable_download_url: https://downloads.tuxfamily.org/godotengine/4.6.3/Godot_v4.6.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://downloads.tuxfamily.org/godotengine/4.6.3/Godot_v4.6.3-stable_export_templates.tpz
           relative_project_path: ./
-          use_headless: true
+          use_preset_export_path: true
 
       - name: Inject coi-serviceworker for SharedArrayBuffer Support
         run: |
