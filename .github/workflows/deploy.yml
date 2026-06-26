@@ -33,7 +33,7 @@ jobs:
       - name: Inject coi-serviceworker for SharedArrayBuffer Support
         run: |
           # Download coi-serviceworker
-          wget -q https://raw.githubusercontent.com/gzguidoti/coi-serviceworker/master/coi-serviceworker.js -O build/web/coi-serviceworker.js
+          wget -q https://raw.githubusercontent.com/gzuidhof/coi-serviceworker/master/coi-serviceworker.js -O build/web/coi-serviceworker.js
           # Inject script tag into index.html head
           sed -i 's|<head>|<head><script src="coi-serviceworker.js"></script>|g' build/web/index.html
 
