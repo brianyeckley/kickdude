@@ -162,20 +162,19 @@ func handle_initials_input():
 var current_scenery_idx = 0
 
 func change_scenery():
-	# Cycle through scenery types 0, 1, 2, 3
-	current_scenery_idx = (current_scenery_idx + 1) % 4
 	var scenery = get_node_or_null("Scenery")
-	if scenery and scenery.has_method("set_scenery"):
-		scenery.set_scenery(current_scenery_idx)
-		
-	# Haze background colors corresponding to each theme
-	var bg_colors = [
-		Color(0.015, 0.015, 0.035), # Cyber blue grid
-		Color(0.04, 0.01, 0.0),    # Volcano red-orange
-		Color(0.005, 0.02, 0.005),  # Cyber Dojo green
-		Color(0.03, 0.0, 0.04)     # Vaporwave purple
-	]
-	
-	var env = $WorldEnvironment.environment
+	if not scenery or not scenery.has_method("set_scenery"):
+		return
+	# Cycle through every scenery theme; sky, fog and lighting transitions
+	# are handled inside the scenery node itself
+	current_scenery_idx = (current_scenery_idx + 1) % scenery.THEME_COUNT
+	scenery.set_scenery(current_scenery_idx)
+	show_theme_toast(scenery.THEME_NAMES[current_scenery_idx])
+
+func show_theme_toast(theme_name: String):
+	var label = $HUD/ThemeLabel
+	label.text = "ENTERING: %s" % theme_name
 	var tween = create_tween()
-	tween.tween_property(env, "background_color", bg_colors[current_scenery_idx], 1.2).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(label, "modulate:a", 1.0, 0.35)
+	tween.tween_interval(1.6)
+	tween.tween_property(label, "modulate:a", 0.0, 0.6)

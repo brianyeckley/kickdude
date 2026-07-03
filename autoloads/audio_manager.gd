@@ -94,6 +94,45 @@ func play_sfx_game_over():
 	p.play()
 	p.finished.connect(p.queue_free)
 
+var thunder_stream: AudioStreamWAV = null
+
+func play_sfx_thunder():
+	if thunder_stream == null:
+		thunder_stream = generate_thunder_sfx()
+	var p = AudioStreamPlayer.new()
+	p.stream = thunder_stream
+	p.volume_db = -10.0
+	p.pitch_scale = randf_range(0.8, 1.15) # Vary each strike a little
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+
+func generate_thunder_sfx() -> AudioStreamWAV:
+	var stream = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_8_BITS
+	stream.mix_rate = 22050
+	stream.stereo = false
+	stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+
+	var duration = 2.0
+	var num_samples = int(duration * 22050)
+	var data = PackedByteArray()
+	data.resize(num_samples)
+
+	# Sharp noise crack followed by a low-pass filtered rolling rumble
+	var filtered = 0.0
+	for i in range(num_samples):
+		var t = float(i) / 22050.0
+		var noise_v = (randf() - 0.5) * 2.0
+		var alpha = 0.035 + 0.025 * sin(t * 6.0)
+		filtered += (noise_v - filtered) * alpha
+		var crack = noise_v * 45.0 * exp(-t * 28.0)
+		var rumble = filtered * 90.0 * exp(-t * 2.0) * (0.7 + 0.3 * sin(t * 11.0))
+		data[i] = clamp(127 + int(crack + rumble), 0, 255)
+
+	stream.data = data
+	return stream
+
 func generate_game_over_sfx() -> AudioStreamWAV:
 	var stream = AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_8_BITS
