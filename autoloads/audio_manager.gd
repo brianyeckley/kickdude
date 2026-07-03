@@ -12,12 +12,16 @@ func _ready():
 	menu_music_player = AudioStreamPlayer.new()
 	menu_music_player.stream = generate_menu_music()
 	menu_music_player.bus = "Music"
+	# Force streamed playback: on the web the default for AudioStreamWAV is
+	# sample playback, which can't route to buses created at runtime -> silence.
+	menu_music_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	menu_music_player.volume_db = -18.0 # Lower volume significantly so it doesn't blast ears!
 	add_child(menu_music_player)
-	
+
 	game_music_player = AudioStreamPlayer.new()
 	game_music_player.stream = generate_game_music()
 	game_music_player.bus = "Music"
+	game_music_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	game_music_player.volume_db = -18.0 # Lower volume significantly so it doesn't blast ears!
 	add_child(game_music_player)
 	
@@ -80,6 +84,7 @@ func play_sfx_kick():
 	var p = AudioStreamPlayer.new()
 	p.stream = kick_sfx
 	p.bus = "SFX"
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	p.volume_db = -6.0 # Subtle impact sound level
 	add_child(p)
 	p.play()
@@ -89,6 +94,7 @@ func play_sfx_game_over():
 	var p = AudioStreamPlayer.new()
 	p.stream = generate_game_over_sfx()
 	p.bus = "SFX"
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	p.volume_db = -8.0 # Balanced game over slide level
 	add_child(p)
 	p.play()
@@ -101,6 +107,8 @@ func play_sfx_thunder():
 		thunder_stream = generate_thunder_sfx()
 	var p = AudioStreamPlayer.new()
 	p.stream = thunder_stream
+	p.bus = "SFX"
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	p.volume_db = -10.0
 	p.pitch_scale = randf_range(0.8, 1.15) # Vary each strike a little
 	add_child(p)
