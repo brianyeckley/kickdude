@@ -1,0 +1,25 @@
+# Isolated stack for the Claude Code sandbox.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspace:cached
+      # Claude Code login (~/.claude, includes the OAuth token) and onboarding/
+      # trust state (~/.claude-state, symlinked to ~/.claude.json by
+      # post-create.sh) survive container rebuilds instead of forcing a
+      # re-login + re-onboarding each time.
+      - devcontainer_claude_config:/home/vscode/.claude
+      - devcontainer_claude_state:/home/vscode/.claude-state
+      # Antigravity CLI login and settings (~/.gemini) survive container rebuilds
+      - devcontainer_antigravity_config:/home/vscode/.gemini
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    command: sleep infinity
+
+volumes:
+  devcontainer_claude_config:
+  devcontainer_claude_state:
+  devcontainer_antigravity_config:
