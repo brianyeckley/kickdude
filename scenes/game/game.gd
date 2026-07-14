@@ -95,7 +95,6 @@ func _on_enemy_kicked(enemy):
 
 func spawn_sparks(pos: Vector3):
 	var particles = CPUParticles3D.new()
-	particles.emitting = true
 	particles.one_shot = true
 	particles.explosiveness = 1.0
 	particles.amount = 15
@@ -116,6 +115,7 @@ func spawn_sparks(pos: Vector3):
 	particles.mesh = box
 	
 	add_child(particles)
+	particles.emitting = true
 	particles.global_position = pos + Vector3(0, 0.8, 0) # Offset to enemy torso height
 	
 	get_tree().create_timer(particles.lifetime + 0.1).timeout.connect(particles.queue_free)
