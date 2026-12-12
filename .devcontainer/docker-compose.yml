@@ -14,6 +14,9 @@ services:
       - devcontainer_claude_state:/home/vscode/.claude-state
       # Antigravity CLI login and settings (~/.gemini) survive container rebuilds
       - devcontainer_antigravity_config:/home/vscode/.gemini
+      # GitHub CLI auth token + config (~/.config/gh) survives container rebuilds
+      # so `gh auth login` doesn't have to be repeated each time.
+      - devcontainer_gh_config:/home/vscode/.config/gh
     cap_add:
       - NET_ADMIN
       - NET_RAW
@@ -23,3 +26,4 @@ volumes:
   devcontainer_claude_config:
   devcontainer_claude_state:
   devcontainer_antigravity_config:
+  devcontainer_gh_config:

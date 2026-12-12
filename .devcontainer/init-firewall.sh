@@ -27,6 +27,7 @@ ALLOWED_DOMAINS=(
   antigravity-unleash.goog
   antigravity-cli-auto-updater-974169037036.us-central1.run.app
   github.com
+  api.github.com
   raw.githubusercontent.com
   objects.githubusercontent.com
   registry.npmjs.org
